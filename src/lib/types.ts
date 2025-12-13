@@ -5,6 +5,7 @@ export type Control = {
   msb?: number;
   lsb: number;
   highResolution?: boolean;
+  morphing?: boolean;
 };
 
 export type ControllerConfiguration = {
@@ -21,13 +22,16 @@ export type ControllerConfiguration = {
   trsControls: Control[];
   usbHighResolution: boolean[];
   trsHighResolution: boolean[];
+  usbMorphing: boolean[];
+  trsMorphing: boolean[];
 };
 
 export type DeviceCapability =
   | "led"
   | "i2c"
   | "faderCalibration"
-  | "highResolution";
+  | "highResolution"
+  | "morphing";
 
 export type Device = {
   name: string;

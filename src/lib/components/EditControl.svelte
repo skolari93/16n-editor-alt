@@ -27,6 +27,16 @@
       ),
   );
 
+  let deviceSupportsMorphing = $derived(
+    device &&
+      configuration.editing &&
+      deviceHasCapability(
+        device,
+        "morphing",
+        configuration.editing.firmwareVersion,
+      ),
+  );
+
   const possibleChannels = Array.from({ length: 16 }, (_, i) => i + 1);
 
   const touchCC = (e: Event) => {
@@ -46,8 +56,16 @@
     }
   };
 
+  const touchMorphing = () => {
+    // todo
+  };
+
   const toggleHRMode = () => {
     editControl.highResolution = !editControl.highResolution;
+  };
+
+  const toggleMorphingMode = () => {
+    editControl.morphing = !editControl.morphing;
   };
 </script>
 
@@ -82,6 +100,19 @@
         bind:checked={editControl.highResolution}
         onchange={touchHires}
         onblur={touchHires}
+      />
+    </dd>
+  {/if}
+  {#if deviceSupportsMorphing}
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <dt class="hr-title" onclick={toggleMorphingMode}>Morphing Fader</dt>
+    <dd>
+      <input
+        type="checkbox"
+        bind:checked={editControl.morphing}
+        onchange={touchMorphing}
+        onblur={touchMorphing}
       />
     </dd>
   {/if}

@@ -53,7 +53,8 @@
     "capabilities": {
       "i2c": true,
       "led": true,
-      "highResolution": "3.1.0"
+      "highResolution": "3.1.0",
+      "morphing": "3.1.0"
     },
     "latestFirmwareVersion": "3.1.1",
     "firmwareUrl": "https://github.com/16n-faderbank/16next_firmware/releases/latest"
