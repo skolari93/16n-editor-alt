@@ -31,6 +31,16 @@
         &amp; {control.cc + 32}
       </span>
     {/if}
+    </dd>
+    <dd>
+    {#if control.morphing}
+      <span
+        class="morphing"
+        title="This channel is in morphing mode."
+      >
+      Morphing channel
+      </span>
+    {/if}
   </dd>
   {#if !disableValue}
     <dt>Value</dt>
