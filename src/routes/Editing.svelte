@@ -8,6 +8,7 @@
   import FactoryReset from "$lib/components/FactoryReset.svelte";
   import Subhead from "$lib/components/Subhead.svelte";
   import ExplainHiResMode from "$lib/components/ExplainHiResMode.svelte";
+  import ExplainMorphing from "$lib/components/ExplainMorphing.svelte";
   import InvalidHiresController from "$lib/components/InvalidHiresController.svelte";
   import { Tab, TabList, TabPanel, Tabs } from "$lib/components/tabs";
 
@@ -73,6 +74,16 @@
       deviceHasCapability(
         device,
         "highResolution",
+        configuration.editing.firmwareVersion,
+      ),
+  );
+
+  let deviceSupportsMorphing = $derived(
+    configuration.editing &&
+      device &&
+      deviceHasCapability(
+        device,
+        "morphing",
         configuration.editing.firmwareVersion,
       ),
   );
@@ -207,6 +218,12 @@
         {/if}
         <ExplainHiResMode />
       {/if}
+      {#if deviceSupportsMorphing}
+        {#if invalidUsbHires}
+          <InvalidHiresController type="usb" />
+        {/if}
+        <ExplainMorphing />
+      {/if}
     </TabPanel>
 
     <TabPanel>
@@ -243,6 +260,7 @@
         {/if}
         <ExplainHiResMode />
       {/if}
+
     </TabPanel>
 
     <TabPanel>
