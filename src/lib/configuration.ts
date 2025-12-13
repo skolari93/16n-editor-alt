@@ -40,7 +40,8 @@ export const isEquivalent = (
     if (
       control.channel != otherControl.channel ||
       control.cc != otherControl.cc ||
-      control.highResolution != otherControl.highResolution
+      control.highResolution != otherControl.highResolution ||
+      control.morphing != otherControl.morphing
     ) {
       usbEquivalent = false;
     }
@@ -51,7 +52,8 @@ export const isEquivalent = (
     if (
       control.channel != otherControl.channel ||
       control.cc != otherControl.cc ||
-      control.highResolution != otherControl.highResolution
+      control.highResolution != otherControl.highResolution ||
+      control.morphing != otherControl.morphing
     ) {
       trsEquivalent = false;
     }
@@ -126,6 +128,28 @@ export const toSysexArray = (config: ControllerConfiguration) => {
       array[trsHighResOffset + index] = trsHighresData[index];
     });
   }
+
+  if (
+    deviceHasCapability(
+      deviceForId(config.deviceId),
+      "morphing",
+      versionArray.join("."),
+    )
+  ) {
+    const usbMorphingOffset = 90; // tb verified
+    const trsMorphingOffset = 93;
+
+    const usbMorphingData = packMorphingConfig(config.usbControls);
+    const trsMorphingData = packMorphingConfig(config.trsControls);
+
+    usbMorphingData.forEach((d, index) => {
+      array[usbMorphingOffset + index] = usbMorphingData[index];
+    });
+
+    trsMorphingData.forEach((d, index) => {
+      array[trsMorphingOffset + index] = trsMorphingData[index];
+    });
+  }  
 
   return array;
 };
@@ -271,6 +295,28 @@ export const configFromSysexArray = (data: number[]) => {
     });
   }
 
+  let usbMorphing = Array.from(Array(16)).map(() => false);
+  let trsMorphing = Array.from(Array(16)).map(() => false);
+
+  if (
+    device &&
+    deviceHasCapability(device, "morphing", firmwareVersion)
+  ) {
+    const usbMorphingConfig = data.slice(87 + offset, 90 + offset);
+    usbMorphing = unpackMorphingConfig(usbMorphingConfig);
+
+    usbControls.forEach((control, i) => {
+      control.morphing = usbMorphing[i];
+    });
+
+    const trsMorphingConfig = data.slice(90 + offset, 93 + offset);
+    trsMorphing = unpackMorphingConfig(trsMorphingConfig);
+
+    trsControls.forEach((control, i) => {
+      control.morphing = trsMorphing[i];
+    });
+  }
+
   return {
     ledOn,
     ledFlash,
@@ -285,6 +331,8 @@ export const configFromSysexArray = (data: number[]) => {
     faderMax,
     usbHighResolution,
     trsHighResolution,
+    usbMorphing,
+    trsMorphing
   } as ControllerConfiguration;
 };
 
@@ -307,6 +355,32 @@ const packHiresConfig = (controls: Control[]) => {
   let value = 0;
   controls.forEach((control, i) => {
     if (control.highResolution) {
+      value |= 1 << i;
+    }
+  });
+
+  return [value & 0x7f, (value >> 7) & 0x7f, (value >> 14) & 0x03];
+};
+
+const unpackMorphingConfig = (morphingConfig: number[]) => {
+  let numericValue = 0;
+  for (let i = 0; i < 3; i++) {
+    const mask = i == 2 ? 0x03 : 0x7f;
+    numericValue |= (morphingConfig[i] & mask) << (7 * i);
+  }
+
+  const booleanResult: boolean[] = [];
+  for (let i = 0; i < 16; i++) {
+    booleanResult.push((numericValue & (1 << i)) !== 0);
+  }
+
+  return booleanResult;
+};
+
+const packMorphingConfig = (controls: Control[]) => {
+  let value = 0;
+  controls.forEach((control, i) => {
+    if (control.morphing) {
       value |= 1 << i;
     }
   });
