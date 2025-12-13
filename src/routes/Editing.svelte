@@ -130,10 +130,11 @@
     if (type == "trs") {
       const chan = configuration.editing.trsControls[0].channel;
       for (let i = 1; i < configuration.editing.trsControls.length; i++) {
-        configuration.editing.usbControls[i].channel = chan;
+        configuration.editing.trsControls[i].channel = chan;
       }
     }
   };
+
   const setSequentialCCs = (type: "usb" | "trs") => {
     if (!configuration.editing) {
       console.error("No configuration to update");
@@ -158,8 +159,48 @@
         let maxCC = configuration.editing.trsControls[i].highResolution
           ? 95
           : 127;
-        configuration.editing.usbControls[i].cc =
+        configuration.editing.trsControls[i].cc =
           finalCC > maxCC ? maxCC : finalCC;
+      }
+    }
+  };
+
+  const setAllCCsTo1 = (type: "usb" | "trs") => {
+    if (!configuration.editing) {
+      console.error("No configuration to update");
+      return;
+    }
+
+    if (type == "usb") {
+      configuration.editing.usbControls.forEach((c) => {
+        c.cc = 1;
+      });
+    }
+    if (type == "trs") {
+      configuration.editing.trsControls.forEach((c) => {
+        c.cc = 1;
+      });
+    }
+  };
+
+  const setSequentialChannels = (type: "usb" | "trs") => {
+    if (!configuration.editing) {
+      console.error("No configuration to update");
+      return;
+    }
+
+    if (type == "usb") {
+      for (let i = 0; i < configuration.editing.usbControls.length; i++) {
+        let finalChannel = 1 + i;
+        configuration.editing.usbControls[i].channel =
+          finalChannel > 16 ? 16 : finalChannel;
+      }
+    }
+    if (type == "trs") {
+      for (let i = 0; i < configuration.editing.trsControls.length; i++) {
+        let finalChannel = 1 + i;
+        configuration.editing.trsControls[i].channel =
+          finalChannel > 16 ? 16 : finalChannel;
       }
     }
   };
@@ -194,11 +235,17 @@
       </div>
       <div id="extra-controls">
         <div class="left">
+          <Button onclick={() => setSequentialChannels("usb")}
+            >Set channels sequentially, starting at 1
+          </Button><br />
           <Button onclick={() => setAllChannels("usb")}
             >Set all channels to that of channel 1</Button
           ><br />
           <Button onclick={() => setSequentialCCs("usb")}
             >Set CCs sequentially, starting at channel 1</Button
+          ><br />
+          <Button onclick={() => setAllCCsTo1("usb")}
+            >Set all CCs to 1</Button
           >
         </div>
         <div class="right">
@@ -236,11 +283,17 @@
       </div>
       <div id="extra-controls">
         <div class="left">
+          <Button onclick={() => setSequentialChannels("trs")}
+            >Set channels sequentially, starting at 1</Button
+          ><br />
           <Button onclick={() => setAllChannels("trs")}
             >Set all channels to that of channel 1</Button
           ><br />
           <Button onclick={() => setSequentialCCs("trs")}
             >Set CCs sequentially, starting at channel 1</Button
+          ><br />
+          <Button onclick={() => setAllCCsTo1("trs")}
+            >Set all CCs to 1</Button
           >
         </div>
         <div class="right">
